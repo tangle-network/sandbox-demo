@@ -62,9 +62,10 @@ export async function checkPatch(commit: string, patch: string) {
     const tests = await checkBox.exec("npm test");
     const counts = tests.stdout.match(/^# (tests|pass|fail) \d+$/gm)?.join(", ");
     await checkBox.write("/tmp/probe.mjs", probe);
-    const probed = (await checkBox.exec("TZ=America/New_York node /tmp/probe.mjs")).stdout.trim().split("\n").at(-1);
-    const passed = tests.exitCode === 0 && counts === baseline && probed === answers;
-    return { verdict: passed ? "passed" : "failed", files, exitCode: tests.exitCode, counts, probed };
+    const asked = await checkBox.exec("TZ=America/New_York node /tmp/probe.mjs");
+    const probed = asked.stdout.trim().split("\n").at(-1);
+    const passed = tests.exitCode === 0 && counts === baseline && asked.exitCode === 0 && probed === answers;
+    return { verdict: passed ? "passed" : "failed", files, exitCode: tests.exitCode, counts, probeExitCode: asked.exitCode, probed };
   } finally {
     await checkBox.delete();
   }
