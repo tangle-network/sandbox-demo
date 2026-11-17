@@ -1,4 +1,4 @@
-# Re-runs every PR's patch on a fresh machine and fails unless the check says passed.
+# Re-runs every PR's patch on a fresh machine. The job is green only if the check exits 0, which it does only on passed.
 # pull_request_target runs this file and ci/ from the base branch, so a PR cannot edit its own check,
 # and the PR's code is only diffed on this runner, never installed or run here.
 name: agent-patch-check
@@ -31,5 +31,4 @@ jobs:
           START_COMMIT: fadce43f95d7311755825ec2f8c853842e2ce6b8
         run: |
           node --experimental-strip-types --import ./ci/log-boxes.mjs \
-            ci/verify-on-a-clean-machine.mts "$START_COMMIT" /tmp/agent.patch | tee /tmp/verdict.txt
-          grep -q "verdict: 'passed'" /tmp/verdict.txt
+            ci/verify-on-a-clean-machine.mts "$START_COMMIT" /tmp/agent.patch

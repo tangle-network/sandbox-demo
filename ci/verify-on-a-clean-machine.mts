@@ -74,5 +74,7 @@ export async function checkPatch(commit: string, patch: string) {
 // No arguments: run the agent, then check its patch. With <commit> <patch file>: check a patch you already have.
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [commit, patchFile] = process.argv.slice(2);
-  console.log(patchFile ? await checkPatch(commit, readFileSync(patchFile, "utf8")) : await fixAndVerify());
+  const result = patchFile ? await checkPatch(commit, readFileSync(patchFile, "utf8")) : await fixAndVerify();
+  console.log(result);
+  process.exitCode = result.verdict === "passed" ? 0 : 1; // CI reads this exit code, never the printed text
 }
