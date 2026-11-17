@@ -6,8 +6,8 @@ const client = new Sandbox({
   baseUrl: "https://sandbox.tangle.tools",
 });
 const repo = "https://github.com/tangle-network/sandbox-demo";
-// Both machines are Firecracker microVMs ("docker" is the routing label). A full region fails the create at once (503).
-const machine = { driver: { type: "docker" as const, runtimeBackend: "firecracker" as const }, retry: { capacity: false } };
+// If the region is full, a create fails at once with 503 CAPACITY_EXHAUSTED instead of retrying for up to 150 s.
+const once = { retry: { capacity: false } };
 
 // The only paths a patch may touch: source files under src/ or packages/<name>/src/, and nothing
 // whose name mentions test, spec, mock or fixture. Tests, helpers, config, lockfiles, .npmrc and every package.json are refused.
@@ -25,7 +25,7 @@ export async function fixAndVerify(task = "`npm test` fails. Find the cause and 
 }
 
 async function agentPatch(task: string) {
-  const agentBox = await client.create({ git: { url: repo }, backend: { type: "claude-code" }, ...machine });
+  const agentBox = await client.create({ git: { url: repo }, backend: { type: "claude-code" }, ...once });
   try {
     const commit = (await agentBox.exec("git rev-parse HEAD")).stdout.trim();
     const t0 = performance.now();
@@ -44,7 +44,7 @@ async function agentPatch(task: string) {
 
 // The check machine starts at the agent's commit and reads the patch itself, so a list from the agent's machine is never trusted.
 export async function checkPatch(commit: string, patch: string) {
-  const checkBox = await client.create({ git: { url: repo, ref: commit }, ...machine });
+  const checkBox = await client.create({ git: { url: repo, ref: commit }, ...once });
   try {
     await checkBox.write("/tmp/agent.patch", patch);
     const stat = await checkBox.exec("git apply --numstat /tmp/agent.patch");
