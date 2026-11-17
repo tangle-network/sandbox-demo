@@ -27,7 +27,7 @@ jobs:
       - name: Check the patch on a fresh machine
         env:
           TANGLE_API_KEY: ${{ secrets.TANGLE_API_KEY }}
-          # The check machine clones the public demo at this commit, the same tree as this repo's main without ci/.
+          # The check machine clones the public demo at this commit: this repo's main without .github/ and ci/.
           START_COMMIT: fadce43f95d7311755825ec2f8c853842e2ce6b8
         run: |
           node --experimental-strip-types --import ./ci/log-boxes.mjs \
