@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@tangle-network/sandbox": "1.0.168"
+  }
+}

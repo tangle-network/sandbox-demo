@@ -1,0 +1,34 @@
+# Re-runs every PR's patch on a fresh machine and fails unless the check says passed.
+# pull_request_target runs this file and ci/ from the base branch, so a PR cannot edit its own check,
+# and the PR's code is only diffed on this runner, never installed or run here.
+name: agent-patch-check
+on:
+  pull_request_target:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix ci --no-audit --no-fund
+      - name: Diff the PR against its base
+        run: |
+          git fetch origin "pull/${{ github.event.pull_request.number }}/head:pr"
+          git diff --binary --no-renames "${{ github.event.pull_request.base.sha }}...pr" > /tmp/agent.patch
+          git diff --stat "${{ github.event.pull_request.base.sha }}...pr"
+      - name: Check the patch on a fresh machine
+        env:
+          TANGLE_API_KEY: ${{ secrets.TANGLE_API_KEY }}
+          # The check machine clones the public demo at this commit, the same tree as this repo's main without ci/.
+          START_COMMIT: fadce43f95d7311755825ec2f8c853842e2ce6b8
+        run: |
+          node --experimental-strip-types ci/verify-on-a-clean-machine.mts "$START_COMMIT" /tmp/agent.patch | tee /tmp/verdict.txt
+          grep -q "verdict: 'passed'" /tmp/verdict.txt
