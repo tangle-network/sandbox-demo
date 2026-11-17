@@ -30,5 +30,6 @@ jobs:
           # The check machine clones the public demo at this commit, the same tree as this repo's main without ci/.
           START_COMMIT: fadce43f95d7311755825ec2f8c853842e2ce6b8
         run: |
-          node --experimental-strip-types ci/verify-on-a-clean-machine.mts "$START_COMMIT" /tmp/agent.patch | tee /tmp/verdict.txt
+          node --experimental-strip-types --import ./ci/log-boxes.mjs \
+            ci/verify-on-a-clean-machine.mts "$START_COMMIT" /tmp/agent.patch | tee /tmp/verdict.txt
           grep -q "verdict: 'passed'" /tmp/verdict.txt
