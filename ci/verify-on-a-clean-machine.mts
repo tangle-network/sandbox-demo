@@ -6,8 +6,8 @@ const client = new Sandbox({
   baseUrl: "https://sandbox.tangle.tools",
 });
 const repo = "https://github.com/tangle-network/sandbox-demo";
-// Both machines are Firecracker microVMs. If the region is full, the create fails at once (503) instead of retrying.
-const machine = { driver: { type: "firecracker" as const }, retry: { capacity: false } };
+// Both machines are Firecracker microVMs ("docker" is the routing label). A full region fails the create at once (503).
+const machine = { driver: { type: "docker" as const, runtimeBackend: "firecracker" as const }, retry: { capacity: false } };
 
 // The only paths a patch may touch: source files under src/ or packages/<name>/src/, and nothing
 // whose name mentions test, spec, mock or fixture. Tests, helpers, config, lockfiles, .npmrc and every package.json are refused.
