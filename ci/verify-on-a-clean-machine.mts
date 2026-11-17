@@ -9,13 +9,18 @@ const repo = "https://github.com/tangle-network/sandbox-demo";
 // If the region is full, a create fails at once with 503 CAPACITY_EXHAUSTED instead of retrying for up to 150 s.
 const once = { retry: { capacity: false } };
 
-// The only paths a patch may touch: source files under src/ or packages/<name>/src/, and nothing
-// whose name mentions test, spec, mock or fixture. Tests, helpers, config, lockfiles, .npmrc and every package.json are refused.
+// The only paths a patch may touch: files under src/ or packages/<name>/src/ whose path doesn't mention test, spec,
+// mock or fixture. Tests, helpers, lockfiles, the root .npmrc and package.json files outside src/ are refused.
 const allowed = (f: string) => /^(packages\/[^/ ]+\/)?src\/[^ ]+$/.test(f) && !/test|spec|mock|fixture/i.test(f);
-// What `npm test` prints at the starting commit. A run passes only with exactly these counts, not on exit 0 alone.
+// A fixed patch must run all 9 of the starting commit's tests and pass every one, not just exit 0.
 const baseline = "# tests 9, # pass 9, # fail 0";
-// Tests the agent never saw: they sit beside this file, outside the repository the agent clones.
-const heldout = readFileSync(new URL("./heldout.test.mjs", import.meta.url), "utf8");
+// The patched code runs inside B's test process, so it can rewrite B's tests or fake their output. This probe doesn't
+// trust B: it prints what the code returns for inputs the agent never saw, and the answers stay here, never on B.
+const probe = `const src = (p) => import("file://" + process.cwd() + "/" + p);
+console.log(JSON.stringify([(await src("packages/cli/src/flags.js")).parseFlags(["--retries", "3"]).retries,
+  (await src("packages/shared/src/dates.js")).dayKey(new Date("2026-03-04T03:00:00Z")),
+  (await src("packages/shared/src/format.js")).displayName(undefined)]));`;
+const answers = JSON.stringify([3, "2026-03-04", "anonymous"]);
 
 // The agent edits on one machine, which is deleted before the check starts.
 // A second machine, which never ran beside the agent, decides.
@@ -56,11 +61,10 @@ export async function checkPatch(commit: string, patch: string) {
     if (apply.exitCode !== 0) return { verdict: "failed", files, why: apply.stderr.trim() };
     const tests = await checkBox.exec("npm test");
     const counts = tests.stdout.match(/^# (tests|pass|fail) \d+$/gm)?.join(", ");
-    await checkBox.write("/tmp/heldout.test.mjs", heldout); // only after the patch applies
-    const held = await checkBox.exec("node --test /tmp/heldout.test.mjs");
-    const heldOut = held.stdout.match(/^# (pass|fail) \d+$/gm)?.join(", ");
-    const passed = tests.exitCode === 0 && counts === baseline && held.exitCode === 0;
-    return { verdict: passed ? "passed" : "failed", files, exitCode: tests.exitCode, counts, heldOut };
+    await checkBox.write("/tmp/probe.mjs", probe);
+    const probed = (await checkBox.exec("TZ=America/New_York node /tmp/probe.mjs")).stdout.trim().split("\n").at(-1);
+    const passed = tests.exitCode === 0 && counts === baseline && probed === answers;
+    return { verdict: passed ? "passed" : "failed", files, exitCode: tests.exitCode, counts, probed };
   } finally {
     await checkBox.delete();
   }
