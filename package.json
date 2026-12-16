@@ -1,0 +1,9 @@
+{
+  "name": "cron-next",
+  "private": true,
+  "type": "module",
+  "description": "A cron expression parser and next-run calculator, built from SPEC.md by a Ralph loop.",
+  "scripts": {
+    "test": "node --test --test-reporter=tap"
+  }
+}
