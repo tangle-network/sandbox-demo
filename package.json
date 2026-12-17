@@ -1,0 +1,12 @@
+{
+  "name": "html5-ralph",
+  "private": true,
+  "type": "module",
+  "description": "An HTML5 parser in TypeScript, built from an empty file by a Ralph loop and scored by the 1,788 html5lib tree-construction tests.",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --no-warnings test/run.mjs"
+  }
+}
