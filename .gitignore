@@ -1,0 +1,4 @@
+node_modules
+# The agent harness keeps its session files in the workspace.
+.claude-code
+.claude

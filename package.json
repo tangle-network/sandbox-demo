@@ -1,0 +1,12 @@
+{
+  "name": "commonmark-ralph",
+  "private": true,
+  "type": "module",
+  "description": "A CommonMark parser in TypeScript, built from an empty file by a Ralph loop and scored by the 652 examples of the CommonMark 0.31.2 spec.",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --no-warnings test/run.mjs"
+  }
+}
