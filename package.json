@@ -1,8 +1,8 @@
 {
-  "name": "js-engine-ralph",
+  "name": "js-engine",
   "private": true,
   "type": "module",
-  "description": "A JavaScript engine in TypeScript, built from an empty file by a Ralph loop and scored by a fixed sample of 2,000 test262 tests.",
+  "description": "A JavaScript engine in TypeScript, built from an empty file by a loop of agent sessions and scored by a fixed sample of 4,000 test262 tests.",
   "engines": {
     "node": ">=22.6"
   },

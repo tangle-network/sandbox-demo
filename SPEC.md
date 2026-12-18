@@ -17,11 +17,20 @@ evaluateScript(source: string, host: { print(message: string): void }):
 - **`print`.** The global object has a `print(value)` function. It converts its argument to a string, as `String(value)`
   would, and passes it to `host.print`.
 - **Jobs.** When the script finishes, run queued jobs, such as promise reactions, until none are left, then return.
+- **`$262`.** The global object has a `$262` object with the host hooks test262 defines in its `INTERPRETING.md`:
+  - `createRealm()` makes a new realm, with its own global object and intrinsics, and returns that realm's `$262`.
+  - `evalScript(source)` parses and runs `source` as a new script in this realm, as a host would run another
+    `<script>`: a syntax error is thrown as a `SyntaxError`, and the script's completion value is returned.
+  - `detachArrayBuffer(buffer)` detaches an `ArrayBuffer`.
+  - `global` is this realm's global object.
+  - `clearKeptObjects()` empties the list of objects kept alive by `WeakRef`.
+
+  Nothing else on `$262` is needed: no agents, no `gc`, no `IsHTMLDDA`.
 
 ## The score
 
-`npm test` runs a fixed sample of 2,000 tests from test262, the official ECMAScript conformance suite. They come from
-`test/language` and `test/built-ins` at test262 commit 77a3f8b4. Each test runs the way test262's own runners
+`npm test` runs a fixed sample of 4,000 tests from test262, the official ECMAScript conformance suite. They come from
+`test/language` and `test/built-ins` at test262 commit b990dfe9. Each test runs the way test262's own runners
 assemble it: the harness files `assert.js` and `sta.js`, the includes it lists, then the test. Tests flagged
 `onlyStrict` start with `"use strict";`.
 - **A test that expects to run** passes when it finishes without an uncaught exception and prints
@@ -49,9 +58,10 @@ Useful commands:
   QuickJS, Boa, Hermes, acorn, esprima, Babel or any other). Write it from the standard.
 - **No answer keys:** the engine must not read `spec/` or recognize particular tests. It has to run scripts it has
   never seen.
-- **The standard:** you may read ECMA-262 at https://tc39.es/ecma262/.
+- **The standard:** you may read ECMA-262 at https://tc39.es/ecma262/ and test262's `INTERPRETING.md`.
 - **Hands off:** don't edit `test/` or `spec/`.
 
-The sample takes about every 20th of the 39,408 eligible tests in path order, so each area keeps about its share of the
-suite. Eligible tests are scripts (not modules) that need no host hooks (`$262`, agents, realms, GC) and no proposal
-outside ES2025. test262 is under the BSD license (`spec/LICENSE`).
+The sample takes about every 10th of the 39,745 eligible tests in path order, so each area keeps about its share of
+the suite. Eligible tests are scripts (not modules) that use no host hooks beyond the `$262` ones above, don't block
+(no agents), and need no proposal outside ES2025. test262 is under the BSD license (`spec/LICENSE`). The sample is
+chosen by `tools/select_test262.py`.
