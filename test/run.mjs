@@ -1,4 +1,4 @@
-// Scores src/index.ts against a fixed sample of 2,000 test262 tests (spec/manifest.json, files in spec/test262/).
+// Scores src/index.ts against a fixed sample of 4,000 test262 tests (spec/manifest.json, files in spec/test262/).
 //   npm test                                   the groups with the most failures, and the total; exits 0 only if all pass
 //   npm test -- --only built-ins/Array         run only the tests whose path starts with this (fast iteration)
 //   npm test -- --test <path>                  one test: its metadata, what was expected and what happened
@@ -156,7 +156,7 @@ if (testId !== undefined) {
   });
 } else if (args.includes('--json')) {
   console.log(JSON.stringify({
-    suite: 'test262 @ 77a3f8b4, fixed sample',
+    suite: 'test262 @ b990dfe9, fixed sample',
     total: tests.length,
     passed,
     sections: Object.fromEntries([...groups].map(([name, row]) => [name, [row.pass, row.total]])),
